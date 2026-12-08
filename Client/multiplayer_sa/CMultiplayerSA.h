@@ -358,6 +358,9 @@ public:
 
     void          SetPhysicsFPS(std::uint32_t fps) override;
     std::uint32_t GetPhysicsFPS() const noexcept override;
+    void          SetPhysicsSmooth(bool smooth) override;
+    bool          GetPhysicsSmooth() const noexcept override;
+    void          RestoreRenderInterpolation() override;
 
     void SetPedTargetingMarkerEnabled(bool bEnable);
     bool IsPedTargetingMarkerEnabled();

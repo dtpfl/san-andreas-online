@@ -502,6 +502,10 @@ public:
     // rate (25 to 300), or 0 for one game step per drawn frame.
     virtual void          SetPhysicsFPS(std::uint32_t fps) = 0;
     virtual std::uint32_t GetPhysicsFPS() const noexcept = 0;
+    virtual void          SetPhysicsSmooth(bool smooth) = 0;
+    virtual bool          GetPhysicsSmooth() const noexcept = 0;
+    // Puts entities drawn between two physics steps back where the physics left them.
+    virtual void RestoreRenderInterpolation() = 0;
 
     virtual void SetPedTargetingMarkerEnabled(bool bEnabled) = 0;
     virtual bool IsPedTargetingMarkerEnabled() = 0;

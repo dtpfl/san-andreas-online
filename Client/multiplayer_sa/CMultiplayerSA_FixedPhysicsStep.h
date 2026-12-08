@@ -21,10 +21,22 @@ namespace FixedPhysicsStep
     void          SetFPS(std::uint32_t fps);
     std::uint32_t GetFPS() noexcept;
 
+    // Whether frames drawn between steps show everything between its last two
+    // steps (on by default).
+    void SetSmooth(bool smooth);
+    bool GetSmooth() noexcept;
+
     // How many game steps the last drawn frame ran.
     std::uint32_t GetStepsLastFrame() noexcept;
 
     // Runs CGame::Process for this drawn frame: once without a fixed FPS,
     // otherwise as many fixed steps as the elapsed real time asks for.
     void RunGameProcess(void (*gameProcess)());
+
+    // After this frame's game steps and MTA's idle pulse, before the scene is
+    // drawn: draw everything between its last two steps.
+    void ApplyInterpolation();
+
+    // After the scene is drawn: put entities back where the physics left them.
+    void RestoreInterpolation();
 }

@@ -7042,6 +7042,8 @@ static void IdleWithTiming()
             HandleIdle();
     }
     TIMING_CHECKPOINT("-Idle");
+
+    FixedPhysicsStep::ApplyInterpolation();
 }
 
 DWORD                         CALL_CGame_Process = 0x53BEE0;

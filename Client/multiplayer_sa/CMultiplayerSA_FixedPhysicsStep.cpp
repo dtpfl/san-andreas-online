@@ -10,6 +10,7 @@
 
 #include "StdInc.h"
 #include "CMultiplayerSA_FixedPhysicsStep.h"
+#include "CMultiplayerSA_RenderInterpolation.h"
 
 // Fixed physics step.
 //
@@ -50,6 +51,8 @@ namespace
     double        g_accumulator = 0.0;  // real time not yet simulated, in 1/50 s
     double        g_gameClockMs = 0.0;  // GTA's game clock while the fixed step is on
     std::uint32_t g_stepsLastFrame = 0;
+    bool          g_smooth = true;
+    bool          g_interpolateThisFrame = false;
 }
 
 namespace FixedPhysicsStep
@@ -66,6 +69,16 @@ namespace FixedPhysicsStep
         return g_physicsFps;
     }
 
+    void SetSmooth(bool smooth)
+    {
+        g_smooth = smooth;
+    }
+
+    bool GetSmooth() noexcept
+    {
+        return g_smooth;
+    }
+
     std::uint32_t GetStepsLastFrame() noexcept
     {
         return g_stepsLastFrame;
@@ -73,6 +86,11 @@ namespace FixedPhysicsStep
 
     void RunGameProcess(void (*gameProcess)())
     {
+        // The game step must start from where the last step left everything.
+        RenderInterpolation::RestoreEntities();
+        RenderInterpolation::RestoreCamera();
+        g_interpolateThisFrame = false;
+
         if (g_physicsFps == 0)
         {
             if (g_active)
@@ -80,6 +98,7 @@ namespace FixedPhysicsStep
                 // Hand the clock back to CTimer as it is now.
                 g_active = false;
                 g_accumulator = 0.0;
+                RenderInterpolation::Reset();
             }
             g_stepsLastFrame = 1;
             gameProcess();
@@ -144,8 +163,11 @@ namespace FixedPhysicsStep
             ms_fTimeStepNonClipped = gameStep;
             previousStep = gameStep;
 
+            RenderInterpolation::BeforeStep();
             gameProcess();
         }
+        if (steps > 0)
+            RenderInterpolation::AfterSteps();
 
         // Drawing and effects after the game step use this frame's real length,
         // as they do without the fixed step.
@@ -154,6 +176,24 @@ namespace FixedPhysicsStep
         ms_fTimeStepNonClipped = frameTimeStepNonClipped;
 
         g_stepsLastFrame = static_cast<std::uint32_t>(steps);
+        g_interpolateThisFrame = g_smooth;
+        if (!g_smooth)
+            RenderInterpolation::Reset();
+    }
+
+    void ApplyInterpolation()
+    {
+        if (!g_interpolateThisFrame || g_physicsFps == 0)
+            return;
+
+        // How far real time has got from the last step towards the next one.
+        const double realStep = kTimeStepUnitsPerSecond / static_cast<double>(g_physicsFps);
+        RenderInterpolation::Apply(static_cast<float>(g_accumulator / realStep));
+    }
+
+    void RestoreInterpolation()
+    {
+        RenderInterpolation::RestoreEntities();
     }
 }
 
@@ -165,4 +205,19 @@ void CMultiplayerSA::SetPhysicsFPS(std::uint32_t fps)
 std::uint32_t CMultiplayerSA::GetPhysicsFPS() const noexcept
 {
     return FixedPhysicsStep::GetFPS();
+}
+
+void CMultiplayerSA::SetPhysicsSmooth(bool smooth)
+{
+    FixedPhysicsStep::SetSmooth(smooth);
+}
+
+bool CMultiplayerSA::GetPhysicsSmooth() const noexcept
+{
+    return FixedPhysicsStep::GetSmooth();
+}
+
+void CMultiplayerSA::RestoreRenderInterpolation()
+{
+    FixedPhysicsStep::RestoreInterpolation();
 }

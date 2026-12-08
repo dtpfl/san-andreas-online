@@ -2762,6 +2762,11 @@ void CCore::DoPreFramePulse()
 void CCore::DoPostFramePulse()
 {
     TIMING_CHECKPOINT("+CorePostFrame1");
+
+    // The scene is drawn: from here on everything sees where the physics left
+    // vehicles, peds and objects, not where they were drawn.
+    if (m_pMultiplayer)
+        m_pMultiplayer->RestoreRenderInterpolation();
     if (m_bQuitOnPulse)
         Quit();
 

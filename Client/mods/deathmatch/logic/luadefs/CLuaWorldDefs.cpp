@@ -3012,13 +3012,16 @@ bool CLuaWorldDefs::ResetWorldProperty(WorldProperty property)
     return false;
 }
 
-bool CLuaWorldDefs::SetPhysicsFPS(std::uint32_t fps)
+bool CLuaWorldDefs::SetPhysicsFPS(std::uint32_t fps, std::optional<bool> smooth)
 {
-    // bool setPhysicsFPS ( int fps )  -- 0 turns the fixed physics step off
+    // bool setPhysicsFPS ( int fps [, bool smooth = true ] )
+    // fps 0 turns the fixed physics step off; smooth draws frames between steps
+    // with everything between its last two steps.
     if (fps != 0 && (fps < 25 || fps > 300))
         throw std::invalid_argument("Physics FPS must be 0 (off) or between 25 and 300");
 
     g_pMultiplayer->SetPhysicsFPS(fps);
+    g_pMultiplayer->SetPhysicsSmooth(smooth.value_or(true));
     return true;
 }
 
