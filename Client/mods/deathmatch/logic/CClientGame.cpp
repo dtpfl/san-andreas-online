@@ -157,6 +157,7 @@ CClientGame::CClientGame(bool bLocalPlay) : m_ServerInfo(new CServerInfo())
     m_Glitches[GLITCH_FASTWEAPONSTRAFE] = false;
     g_pMultiplayer->SetFastWeaponStrafeEnabled(false);
     g_pMultiplayer->SetRapidVehicleStopFixEnabled(true);
+    g_pMultiplayer->SetPhysicsFPS(0);
 
     g_pMultiplayer->DisableBadDrivebyHitboxes(true);
 
@@ -440,6 +441,9 @@ CClientGame::CClientGame(bool bLocalPlay) : m_ServerInfo(new CServerInfo())
 CClientGame::~CClientGame()
 {
     m_bBeingDeleted = true;
+
+    // A server's fixed physics step never outlives the connection.
+    g_pMultiplayer->SetPhysicsFPS(0);
 
     // Stop taking new draw references and restore the last temporary override.
     g_pMultiplayer->SetGameEntityRenderHandler(nullptr);

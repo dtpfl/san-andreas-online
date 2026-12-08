@@ -98,6 +98,7 @@ void CLuaWorldDefs::LoadFunctions()
         {"getRainLevel", GetRainLevel},
         {"getMoonSize", GetMoonSize},
         {"getFPSLimit", GetFPSLimit},
+        {"getPhysicsFPS", ArgumentParser<GetPhysicsFPS>},
         {"getBirdsEnabled", GetBirdsEnabled},
         {"updateAmbientPedPopulationModels", ArgumentParser<UpdateAmbientPedPopulationModels>},
         {"resetAmbientPedPopulationModels", ArgumentParser<ResetAmbientPedPopulationModels>},
@@ -156,6 +157,7 @@ void CLuaWorldDefs::LoadFunctions()
         {"setPedTargetingMarkerEnabled", SetPedTargetingMarkerEnabled},
         {"setMoonSize", SetMoonSize},
         {"setFPSLimit", SetFPSLimit},
+        {"setPhysicsFPS", ArgumentParser<SetPhysicsFPS>},
         {"setCoronaReflectionsEnabled", ArgumentParser<SetCoronaReflectionsEnabled>},
         {"setWorldProperty", ArgumentParser<SetWorldProperty>},
 
@@ -3008,6 +3010,21 @@ bool CLuaWorldDefs::ResetWorldProperty(WorldProperty property)
             return g_pGame->GetWeather()->ResetRainbow();
     }
     return false;
+}
+
+bool CLuaWorldDefs::SetPhysicsFPS(std::uint32_t fps)
+{
+    // bool setPhysicsFPS ( int fps )  -- 0 turns the fixed physics step off
+    if (fps != 0 && (fps < 25 || fps > 300))
+        throw std::invalid_argument("Physics FPS must be 0 (off) or between 25 and 300");
+
+    g_pMultiplayer->SetPhysicsFPS(fps);
+    return true;
+}
+
+std::uint32_t CLuaWorldDefs::GetPhysicsFPS() noexcept
+{
+    return g_pMultiplayer->GetPhysicsFPS();
 }
 
 bool CLuaWorldDefs::SetTimeFrozen(bool value) noexcept

@@ -498,6 +498,11 @@ public:
     virtual bool IsRapidVehicleStopFixEnabled() const noexcept = 0;
     virtual void SetRapidVehicleStopFixEnabled(bool enabled) = 0;
 
+    // Fixed physics step: run the game step at this rate whatever the frame
+    // rate (25 to 300), or 0 for one game step per drawn frame.
+    virtual void          SetPhysicsFPS(std::uint32_t fps) = 0;
+    virtual std::uint32_t GetPhysicsFPS() const noexcept = 0;
+
     virtual void SetPedTargetingMarkerEnabled(bool bEnabled) = 0;
     virtual bool IsPedTargetingMarkerEnabled() = 0;
 

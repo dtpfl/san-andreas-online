@@ -153,6 +153,9 @@ public:
     static bool SetWorldProperty(WorldProperty property, float arg1, std::optional<float> arg2, std::optional<float> arg3);
     static bool ResetWorldProperty(WorldProperty property);
 
+    static bool          SetPhysicsFPS(std::uint32_t fps);
+    static std::uint32_t GetPhysicsFPS() noexcept;
+
     static bool SetTimeFrozen(bool value) noexcept;
     static bool IsTimeFrozen() noexcept;
     static bool ResetTimeFrozen() noexcept;

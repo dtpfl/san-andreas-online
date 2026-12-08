@@ -10,6 +10,7 @@
  *****************************************************************************/
 
 #include "StdInc.h"
+#include "CMultiplayerSA_FixedPhysicsStep.h"
 #include <Project2DFXDrawDistance.h>
 #include <game/CWorld.h>
 #include <game/CBuildingRemoval.h>
@@ -7028,7 +7029,7 @@ static void CGameProcessWithTiming()
     TIMING_CHECKPOINT("+CGame_Process");
     {
         void(__cdecl * CGame__Process)() = reinterpret_cast<decltype(CGame__Process)>(0x53BEE0);
-        CGame__Process();
+        FixedPhysicsStep::RunGameProcess(CGame__Process);
     }
     TIMING_CHECKPOINT("-CGame_Process");
 }

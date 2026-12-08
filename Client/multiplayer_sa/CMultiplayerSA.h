@@ -356,6 +356,9 @@ public:
     bool IsRapidVehicleStopFixEnabled() const noexcept override { return m_isRapidVehicleStopFixEnabled; };
     void SetRapidVehicleStopFixEnabled(bool enabled) override;
 
+    void          SetPhysicsFPS(std::uint32_t fps) override;
+    std::uint32_t GetPhysicsFPS() const noexcept override;
+
     void SetPedTargetingMarkerEnabled(bool bEnable);
     bool IsPedTargetingMarkerEnabled();
     bool IsConnected();
